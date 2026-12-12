@@ -265,6 +265,60 @@
   }
   .note strong { color: #FFD447; }
 
+  .mode-toggle { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .mode-btn {
+    background:#121826; color:#C3CEE9; border:1px solid #1E2A3D; border-radius:10px;
+    padding:10px 16px; font-weight:800; cursor:pointer; font-size:0.9rem; transition:all .2s;
+  }
+  .mode-btn:hover { border-color:#6E5CE0; color:#E6EAF2; }
+  .mode-btn.active { background:#6E5CE0; color:#fff; border-color:#6E5CE0; box-shadow:0 4px 12px rgba(110,92,224,0.35); }
+  .mode-btn small { display:block; font-weight:600; opacity:.85; font-size:0.72rem; margin-top:2px; }
+  .pill-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .pill {
+    background:#121826; color:#C3CEE9; border:1px solid #1E2A3D; border-radius:999px;
+    padding:8px 14px; font-weight:800; cursor:pointer; font-size:0.85rem; min-width:52px; text-align:center;
+  }
+  .pill:hover { border-color:#4E82F0; color:#E6EAF2; }
+  .pill.active { background:#1A2238; color:#FFD447; border-color:#6E5CE0; box-shadow: inset 0 0 0 1px #6E5CE0; }
+  .pill .sub { display:block; font-size:0.68rem; color:#9AA7C4; font-weight:700; }
+  .pill.active .sub { color:#C3CEE9; }
+  .hazard-meta { margin-top:10px; color:#9AA7C4; font-size:0.85rem; }
+  .hazard-meta strong { color:#E6EAF2; }
+  .status-ok { color:#4ADE80 !important; }
+  .status-bad { color:#F87171 !important; }
+  .status-warn { color:#FFD447 !important; }
+  .hz-bar { display:flex; gap:4px; flex-wrap:wrap; margin-top:10px; }
+  .hz-dot {
+    width:34px; height:34px; border-radius:8px; background:#0F1622; border:1px solid #1E2A3D;
+    display:flex; align-items:center; justify-content:center; font-size:0.75rem; font-weight:800; color:#7C88A6;
+  }
+  .hz-dot.ok { background:#143022; border-color:#2F7A4F; color:#4ADE80; }
+  .hz-dot.target { box-shadow:0 0 0 2px #FFD447 inset; color:#FFD447; }
+  .hz-dot.ok.target { color:#7CFCB0; }
+  .kpi { display:grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap:12px; margin-bottom:14px; }
+  .kpi .box { background:#121826; border:1px solid #1E2A3D; border-radius:10px; padding:14px; }
+  .kpi .lbl { font-size:0.72rem; color:#9AA7C4; font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-bottom:6px; }
+  .kpi .val { font-size:1.3rem; font-weight:900; color:#FFFFFF; }
+  .kpi .val.purple { color:#B9A7FF; }
+  .kpi .val.green { color:#4ADE80; }
+  .kpi .val.red { color:#F87171; }
+  .kpi .val.gold { color:#FFD447; }
+  .copy-row { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+  .btn-ghost {
+    background:#121826; color:#C3CEE9; border:1px solid #1E2A3D; border-radius:8px;
+    padding:10px 16px; font-weight:700; cursor:pointer;
+  }
+  .btn-ghost:hover { border-color:#6E5CE0; color:#fff; }
+  .mini-table { width:100%; border-collapse:collapse; margin-top:8px; font-size:0.88rem; }
+  .mini-table th,.mini-table td { padding:8px 10px; border-bottom:1px solid #1E2A3D; text-align:left; }
+  .mini-table th { color:#9AA7C4; font-size:0.75rem; text-transform:uppercase; letter-spacing:.4px; }
+  .mini-table td { color:#E6EAF2; }
+  .mini-table tr.hl td { background:#1A2238; color:#FFD447; font-weight:700; }
+  @media (max-width: 600px) {
+    .kpi { grid-template-columns: 1fr 1fr; }
+    .hz-dot { width:30px; height:30px; font-size:0.7rem; }
+  }
+
   .results {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -378,6 +432,7 @@
     <button class="sub-tab active" data-tab="tab-treino">Calculadora</button>
     <button class="sub-tab" data-tab="tab-punching">Punching Bag</button>
     <button class="sub-tab" data-tab="tab-boost">Boost stone</button>
+    <button class="sub-tab" data-tab="tab-hazard">Hazard</button>
   </div>
 </div>
 
@@ -599,6 +654,110 @@
 
 </div>
 
+<div id="tab-hazard" class="tab-panel" style="display:none;">
+
+  <p class="tab-credit">Base de dano por Hazard: <strong>comunidade (xandin)</strong> · regra de referência: vídeo do <strong>Suimmoner</strong></p>
+
+  <div class="info-box">
+    <ul>
+      <li>Calcule quanto dano falta para fechar um <strong>Hazard</strong> ou descubra <strong>qual Hazard</strong> seu time já fecha.</li>
+      <li>Informe o dano do <strong>dummy</strong> (sem runa) de cada poke. Prey, held e talentos já entram nesse número.</li>
+      <li><strong>2x2</strong> soma 2 pokes por lure; <strong>3x3</strong> soma 3. A runa reduz o dano exigido. De H5 em diante também exige precisão.</li>
+    </ul>
+  </div>
+
+  <div class="section-label">🎯 Modo</div>
+  <div class="calc-card">
+    <div class="mode-toggle">
+      <button class="mode-btn active" id="hz-mode-meta" data-mode="meta">Meta<small>quanto preciso bater</small></button>
+      <button class="mode-btn" id="hz-mode-meu" data-mode="meu">Meu dano<small>qual Hazard eu fecho</small></button>
+    </div>
+    <div class="hazard-meta" id="hz-mode-desc">Escolha o Hazard alvo e veja o dano necessário por lure/poke.</div>
+  </div>
+
+  <div class="section-label">⚙️ Configuração</div>
+  <div class="calc-card">
+    <div class="grid">
+      <div class="field">
+        <label for="hz-alvo">Hazard alvo</label>
+        <select id="hz-alvo"></select>
+      </div>
+      <div class="field">
+        <label for="hz-precisao">Precisão (pontos)</label>
+        <input type="number" id="hz-precisao" value="0" min="0" step="1">
+        <div class="hazard-meta" id="hz-prec-rec">Recomendado para o alvo: <strong>0 pts</strong></div>
+      </div>
+      <div class="field">
+        <label>Formato</label>
+        <div class="pill-row" id="hz-formato">
+          <button class="pill active" data-val="2">2x2<span class="sub">2 pokes/lure</span></button>
+          <button class="pill" data-val="3">3x3<span class="sub">3 pokes/lure</span></button>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:14px;">
+      <label style="display:block;font-size:0.9rem;color:#C3CEE9;margin-bottom:8px;font-weight:600;">Runa de ataque</label>
+      <div class="pill-row" id="hz-runa">
+        <button class="pill active" data-val="0">R0<span class="sub">+0%</span></button>
+        <button class="pill" data-val="1">R1<span class="sub">+2%</span></button>
+        <button class="pill" data-val="2">R2<span class="sub">+4%</span></button>
+        <button class="pill" data-val="3">R3<span class="sub">+6%</span></button>
+        <button class="pill" data-val="4">R4<span class="sub">+8%</span></button>
+        <button class="pill" data-val="5">R5<span class="sub">+10%</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">🐾 Seu dano no dummy (sem runa)</div>
+  <div class="calc-card">
+    <div class="grid">
+      <div class="field">
+        <label for="hz-d1">Poke 1 (k)</label>
+        <input type="number" id="hz-d1" value="336" min="0" step="1" placeholder="ex: 336">
+      </div>
+      <div class="field">
+        <label for="hz-d2">Poke 2 (k)</label>
+        <input type="number" id="hz-d2" value="265" min="0" step="1" placeholder="ex: 265">
+      </div>
+      <div class="field" id="hz-d3-wrap">
+        <label for="hz-d3">Poke 3 (k) <span style="color:#7C88A6;font-weight:600;">(3x3)</span></label>
+        <input type="number" id="hz-d3" value="0" min="0" step="1" placeholder="ex: 200">
+      </div>
+    </div>
+    <div class="hazard-meta">Dica: use o valor que aparece no dummy. O cálculo soma os pokes usados no formato selecionado.</div>
+  </div>
+
+  <div class="section-label">📤 Resultado</div>
+  <div class="calc-card">
+    <div class="kpi">
+      <div class="box"><div class="lbl">Hazard alvo</div><div class="val purple" id="hz-out-alvo">H0</div></div>
+      <div class="box"><div class="lbl">Dano necessário (lure)</div><div class="val" id="hz-out-lure">560k</div></div>
+      <div class="box"><div class="lbl">Necessário por poke</div><div class="val gold" id="hz-out-poke">280k</div></div>
+      <div class="box"><div class="lbl">Seu total (lure)</div><div class="val" id="hz-out-total">601k</div></div>
+      <div class="box"><div class="lbl">Saldo</div><div class="val green" id="hz-out-saldo">+41k</div></div>
+      <div class="box"><div class="lbl">Maior Hazard que fecha</div><div class="val purple" id="hz-out-max">H0</div></div>
+    </div>
+    <div id="hz-out-status" class="note" style="margin-top:0;"></div>
+    <div class="hz-bar" id="hz-bar"></div>
+    <div class="copy-row">
+      <button class="btn-ghost" id="hz-copy">📋 Copiar resumo</button>
+      <button class="btn-ghost" id="hz-copy-link">🔗 Copiar link</button>
+      <button class="btn-ghost" id="hz-reset">🧹 Limpar</button>
+    </div>
+  </div>
+
+  <div class="section-label">📊 Referência rápida (formato/runa selecionados)</div>
+  <div class="calc-card">
+    <div style="overflow-x:auto;">
+      <table class="mini-table" id="hz-ref-table">
+        <thead><tr><th>Hazard</th><th>Lure</th><th>Por poke</th><th>Precisão</th><th>Status</th></tr></thead>
+        <tbody id="hz-ref-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
 </div>
 
 <div class="footer">
@@ -718,6 +877,242 @@
   });
 
   calcular();
+</script>
+
+<script>
+(function(){
+  var DATA = [
+    {h:0,  r:[560,548,537,526,515,505], p:0},
+    {h:1,  r:[578,566,555,545,535,522], p:0},
+    {h:2,  r:[596,584,573,562,552,539], p:0},
+    {h:3,  r:[614,600,590,579,568,556], p:0},
+    {h:4,  r:[632,619,608,596,585,573], p:0},
+    {h:5,  r:[650,636,623,610,598,586], p:5},
+    {h:6,  r:[663,649,638,625,614,603], p:10},
+    {h:7,  r:[676,662,650,638,624,615], p:15},
+    {h:8,  r:[689,675,662,650,636,625], p:20},
+    {h:9,  r:[702,688,675,662,650,638], p:25},
+    {h:10, r:[715,700,685,671,650,645], p:30},
+    {h:11, r:[730,716,702,689,676,664], p:35},
+    {h:12, r:[740,725,712,699,685,673], p:40},
+    {h:13, r:[755,740,726,712,699,686], p:45},
+    {h:14, r:[765,750,726,722,708,695], p:50},
+    {h:15, r:[780,765,750,736,722,704], p:55},
+    {h:16, r:[815,795,779,763,748,733], p:60},
+    {h:17, r:[845,825,807,791,775,760], p:65}
+  ];
+  function $(id){ return document.getElementById(id); }
+  var mode = 'meta';
+  var runa = 0;
+  var formato = 2;
+
+  var alvoSel = $('hz-alvo');
+  DATA.forEach(function(row){
+    var o=document.createElement('option'); o.value=row.h; o.textContent='Hazard ' + row.h; alvoSel.appendChild(o);
+  });
+
+  function getAlvo(){ return Math.max(0, Math.min(17, parseInt(alvoSel.value,10)||0)); }
+  function getPrec(){ var n=parseFloat($('hz-precisao').value); return isNaN(n)?0:n; }
+  function getD(id){ var n=parseFloat($(id).value); return isNaN(n)?0:n; }
+  function dmgLure(h,r){ return DATA[h].r[r]; }
+  function reqPrec(h){ return DATA[h].p; }
+  function ceilK(n){ return Math.ceil(n); }
+
+  function setActive(groupSel, attr, val){
+    document.querySelectorAll(groupSel + ' .pill').forEach(function(b){
+      b.classList.toggle('active', String(b.dataset[attr])===String(val));
+    });
+  }
+
+  function updateModeUI(){
+    $('hz-mode-meta').classList.toggle('active', mode==='meta');
+    $('hz-mode-meu').classList.toggle('active', mode==='meu');
+    $('hz-mode-desc').textContent = mode==='meta'
+      ? 'Escolha o Hazard alvo e veja o dano necessário por lure/poke.'
+      : 'Informe seu dano e veja o maior Hazard que você consegue fechar.';
+  }
+
+  function updateFormatoUI(){
+    setActive('#hz-formato','val',formato);
+    var wrap = $('hz-d3-wrap');
+    var inp = $('hz-d3');
+    if (formato===2){ wrap.style.opacity='0.55'; inp.disabled=true; }
+    else { wrap.style.opacity='1'; inp.disabled=false; }
+  }
+
+  function syncURL(){
+    var params = new URLSearchParams();
+    params.set('tab','hazard');
+    params.set('mode', mode);
+    params.set('alvo', String(getAlvo()));
+    params.set('runa', String(runa));
+    params.set('fmt', String(formato));
+    params.set('prec', String(getPrec()));
+    params.set('d1', String(getD('hz-d1')));
+    params.set('d2', String(getD('hz-d2')));
+    params.set('d3', String(getD('hz-d3')));
+    var url = location.pathname + '?' + params.toString();
+    history.replaceState(null,'',url);
+    return location.origin + url;
+  }
+
+  function loadFromURL(){
+    var p = new URLSearchParams(location.search);
+    if (p.get('tab') === 'hazard') {
+      var btn = document.querySelector('.sub-tab[data-tab="tab-hazard"]');
+      if (btn) btn.click();
+    }
+    if (p.has('mode')) mode = p.get('mode') === 'meu' ? 'meu' : 'meta';
+    if (p.has('alvo')) alvoSel.value = String(Math.max(0, Math.min(17, parseInt(p.get('alvo'),10)||0)));
+    if (p.has('runa')) runa = Math.max(0, Math.min(5, parseInt(p.get('runa'),10)||0));
+    if (p.has('fmt')) formato = p.get('fmt') === '3' ? 3 : 2;
+    if (p.has('prec')) $('hz-precisao').value = p.get('prec');
+    if (p.has('d1')) $('hz-d1').value = p.get('d1');
+    if (p.has('d2')) $('hz-d2').value = p.get('d2');
+    if (p.has('d3')) $('hz-d3').value = p.get('d3');
+    updateModeUI(); updateFormatoUI(); setActive('#hz-runa','val',runa);
+  }
+
+  function calc(){
+    var alvo = getAlvo();
+    var prec = getPrec();
+    var d1 = getD('hz-d1');
+    var d2 = getD('hz-d2');
+    var d3 = getD('hz-d3');
+    var total = d1 + d2 + (formato===3 ? d3 : 0);
+    var lure = dmgLure(alvo, runa);
+    var porPoke = ceilK(lure / formato);
+    var saldo = Math.round((total - lure) * 10) / 10;
+    var precReq = reqPrec(alvo);
+    var precOk = prec >= precReq;
+
+    var maxH = -1;
+    for (var i=0;i<DATA.length;i++){
+      var req = dmgLure(i, runa);
+      var pOk = prec >= reqPrec(i);
+      if (total >= req && pOk) maxH = i;
+    }
+
+    $('hz-out-alvo').textContent = 'H' + alvo;
+    $('hz-out-lure').textContent = lure + 'k';
+    $('hz-out-poke').textContent = porPoke + 'k';
+    $('hz-out-total').textContent = (Math.round(total*10)/10) + 'k';
+    $('hz-out-saldo').textContent = (saldo >= 0 ? '+' : '') + saldo + 'k';
+    $('hz-out-saldo').className = 'val ' + (saldo >= 0 ? 'green' : 'red');
+    $('hz-out-max').textContent = maxH >= 0 ? 'H' + maxH : 'Nenhum';
+    $('hz-out-max').className = 'val ' + (maxH >= 0 ? 'purple' : 'red');
+    $('hz-prec-rec').innerHTML = 'Recomendado para o alvo: <strong>' + precReq + ' pts</strong>' + (precOk ? '' : ' <span class="status-bad">(faltam ' + (precReq-prec) + ' pts)</span>');
+
+    var status = $('hz-out-status');
+    var fechaDano = total >= lure;
+    if (mode === 'meta') {
+      if (fechaDano && precOk) {
+        status.className = 'note';
+        status.style.borderLeftColor = '#4ADE80';
+        status.innerHTML = '<strong style="color:#4ADE80;">✅ Você fecha o Hazard ' + alvo + '.</strong> Total ' + (Math.round(total*10)/10) + 'k / ' + lure + 'k (sobra ' + (Math.round((total-lure)*10)/10) + 'k). Precisão OK (' + prec + '/' + precReq + ' pts).';
+      } else if (fechaDano && !precOk) {
+        status.className = 'note';
+        status.style.borderLeftColor = '#FFD447';
+        status.innerHTML = '<strong style="color:#FFD447;">⚠️ Dano suficiente, mas falta precisão.</strong> Dano ' + (Math.round(total*10)/10) + 'k / ' + lure + 'k OK, porém você tem ' + prec + ' pts e o H' + alvo + ' pede <strong>' + precReq + ' pts</strong>.';
+      } else {
+        var falta = Math.round((lure-total)*10)/10;
+        status.className = 'note';
+        status.style.borderLeftColor = '#F87171';
+        status.innerHTML = '<strong style="color:#F87171;">❌ Ainda falta dano para o Hazard ' + alvo + '.</strong> Total ' + (Math.round(total*10)/10) + 'k / ' + lure + 'k (faltam <strong>' + falta + 'k</strong> no lure, ~' + Math.ceil(falta/formato) + 'k por poke). ' + (precOk ? 'Precisão OK.' : 'Precisão atual: ' + prec + '/' + precReq + ' pts.');
+      }
+    } else {
+      if (maxH >= 0) {
+        var next = maxH < 17 ? DATA[maxH+1] : null;
+        var extra = next ? (' Próximo (H' + next.h + '): precisa ' + dmgLure(next.h,runa) + 'k no lure (' + ceilK(dmgLure(next.h,runa)/formato) + 'k/poke) e ' + reqPrec(next.h) + ' pts de precisão.') : ' Você já fecha o Hazard máximo da tabela!';
+        status.className = 'note';
+        status.style.borderLeftColor = '#4ADE80';
+        status.innerHTML = '<strong style="color:#4ADE80;">✅ Seu dano fecha até o Hazard ' + maxH + '</strong> (com ' + prec + ' pts de precisão e runa R' + runa + ').' + extra;
+      } else {
+        status.className = 'note';
+        status.style.borderLeftColor = '#F87171';
+        status.innerHTML = '<strong style="color:#F87171;">❌ Com esse dano/precisão você ainda não fecha o Hazard 0.</strong> H0 pede ' + dmgLure(0,runa) + 'k no lure (' + ceilK(dmgLure(0,runa)/formato) + 'k/poke) e 0 pts.';
+      }
+    }
+
+    // bar
+    var bar = $('hz-bar');
+    bar.innerHTML = '';
+    DATA.forEach(function(row){
+      var req = dmgLure(row.h, runa);
+      var ok = total >= req && prec >= reqPrec(row.h);
+      var dot = document.createElement('div');
+      dot.className = 'hz-dot' + (ok ? ' ok' : '') + (row.h === alvo ? ' target' : '');
+      dot.textContent = row.h;
+      dot.title = 'H' + row.h + ' · ' + req + 'k';
+      dot.addEventListener('click', function(){ alvoSel.value = String(row.h); calc(); });
+      bar.appendChild(dot);
+    });
+
+    // reference table
+    var tbody = $('hz-ref-body');
+    tbody.innerHTML = '';
+    DATA.forEach(function(row){
+      var req = dmgLure(row.h, runa);
+      var por = ceilK(req/formato);
+      var ok = total >= req && prec >= reqPrec(row.h);
+      var tr = document.createElement('tr');
+      if (row.h === alvo) tr.className = 'hl';
+      tr.innerHTML = '<td>H' + row.h + '</td><td>' + req + 'k</td><td>' + por + 'k</td><td>' + reqPrec(row.h) + ' pts</td><td class="' + (ok ? 'status-ok':'status-bad') + '">' + (ok ? '✅ fecha' : '❌ falta') + '</td>';
+      tr.style.cursor='pointer';
+      tr.addEventListener('click', function(){ alvoSel.value = String(row.h); calc(); });
+      tbody.appendChild(tr);
+    });
+
+    syncURL();
+  }
+
+  function copyText(texto){
+    var toastEl = document.getElementById('toast');
+    function done(){ toastEl.classList.add('show'); setTimeout(function(){ toastEl.classList.remove('show'); }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(texto).then(done).catch(function(){ fb(); });
+    } else { fb(); }
+    function fb(){ var ta=document.createElement('textarea'); ta.value=texto; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(e){} document.body.removeChild(ta); done(); }
+  }
+
+  $('hz-mode-meta').addEventListener('click', function(){ mode='meta'; updateModeUI(); calc(); });
+  $('hz-mode-meu').addEventListener('click', function(){ mode='meu'; updateModeUI(); calc(); });
+
+  document.querySelectorAll('#hz-runa .pill').forEach(function(btn){
+    btn.addEventListener('click', function(){ runa = parseInt(btn.dataset.val,10)||0; setActive('#hz-runa','val',runa); calc(); });
+  });
+  document.querySelectorAll('#hz-formato .pill').forEach(function(btn){
+    btn.addEventListener('click', function(){ formato = parseInt(btn.dataset.val,10)||2; updateFormatoUI(); calc(); });
+  });
+
+  ['hz-alvo','hz-precisao','hz-d1','hz-d2','hz-d3'].forEach(function(id){
+    $(id).addEventListener('input', calc);
+    $(id).addEventListener('change', calc);
+  });
+
+  $('hz-copy').addEventListener('click', function(){
+    var alvo=getAlvo(); var total=getD('hz-d1')+getD('hz-d2')+(formato===3?getD('hz-d3'):0);
+    var lure=dmgLure(alvo,runa); var por=ceilK(lure/formato);
+    var txt = 'Hazard Calc (PKAveioGG)\nAlvo: H'+alvo+' | Runa: R'+runa+' | Formato: '+formato+'x'+formato+'\nLure: '+lure+'k | Por poke: '+por+'k | Precisão: '+reqPrec(alvo)+' pts\nSeu total: '+(Math.round(total*10)/10)+'k | Saldo: '+(Math.round((total-lure)*10)/10)+'k\nMaior Hazard que fecha: '+$('hz-out-max').textContent;
+    copyText(txt);
+  });
+  $('hz-copy-link').addEventListener('click', function(){ copyText(syncURL()); });
+  $('hz-reset').addEventListener('click', function(){
+    mode='meta'; runa=0; formato=2; alvoSel.value='0'; $('hz-precisao').value='0';
+    $('hz-d1').value='336'; $('hz-d2').value='265'; $('hz-d3').value='0';
+    updateModeUI(); updateFormatoUI(); setActive('#hz-runa','val',runa); calc();
+  });
+
+  loadFromURL();
+  // if URL asked for hazard tab, click it (after loadFromURL maybe already did)
+  var p = new URLSearchParams(location.search);
+  if (p.get('tab') === 'hazard') {
+    var btn = document.querySelector('.sub-tab[data-tab="tab-hazard"]');
+    if (btn && !btn.classList.contains('active')) btn.click();
+  }
+  updateModeUI(); updateFormatoUI(); setActive('#hz-runa','val',runa);
+  calc();
+})();
 </script>
 
 <script>
