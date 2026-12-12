@@ -689,7 +689,7 @@
         <div class="pill-row" id="hz-formato">
           <button class="pill active" data-val="2">2x2<span class="sub">2 pokes/lure</span></button>
           <button class="pill" data-val="3">3x3<span class="sub">3 pokes/lure</span></button>
-          <button class="pill" data-val="4">4x4<span class="sub">4 pokes/lure</span></button>
+          <button class="pill" data-val="4">4x4<span class="sub">8 pokes/lure</span></button>
         </div>
       </div>
     </div>
@@ -742,7 +742,7 @@
         <input type="number" id="hz-d8" value="0" min="0" step="1" placeholder="ex: 200">
       </div>
     </div>
-    <div class="hazard-meta">Dica: use o valor que aparece no dummy. O cálculo soma os pokes usados no formato selecionado (2x2=2, 3x3=3, 4x4=4).</div>
+    <div class="hazard-meta">Dica: use o valor que aparece no dummy. O cálculo soma os pokes usados no formato selecionado (2x2=2, 3x3=3, 4x4=8).</div>
   </div>
 
   <div class="section-label">📤 Resultado</div>
@@ -936,7 +936,8 @@
   function reqPrec(h){ return DATA[h].p; }
   function ceilK(n){ return Math.ceil(n); }
   function pokeIds(){ return ['hz-d1','hz-d2','hz-d3','hz-d4','hz-d5','hz-d6','hz-d7','hz-d8']; }
-  function totalDano(){ var sum=0; var ids=pokeIds(); for(var i=0;i<formato;i++){ sum += getD(ids[i]); } return sum; }
+  function pokesUsados(){ return formato === 4 ? 8 : formato; }
+  function totalDano(){ var sum=0; var ids=pokeIds(); var n=pokesUsados(); for(var i=0;i<n;i++){ sum += getD(ids[i]); } return sum; }
 
   function setActive(groupSel, attr, val){
     document.querySelectorAll(groupSel + ' .pill').forEach(function(b){
@@ -955,10 +956,11 @@
   function updateFormatoUI(){
     setActive('#hz-formato','val',formato);
     var ids = pokeIds();
+    var n = pokesUsados();
     for (var i=0;i<ids.length;i++){
       var inp = $(ids[i]);
       var wrap = $(ids[i]+'-wrap');
-      var on = i < formato;
+      var on = i < n;
       inp.disabled = !on;
       if (wrap) wrap.style.opacity = on ? '1' : '0.55';
     }
@@ -1000,7 +1002,7 @@
     var prec = getPrec();
     var total = totalDano();
     var lure = dmgLure(alvo, runa);
-    var porPoke = ceilK(lure / formato);
+    var porPoke = ceilK(lure / pokesUsados());
     var saldo = Math.round((total - lure) * 10) / 10;
     var precReq = reqPrec(alvo);
     var precOk = prec >= precReq;
@@ -1037,19 +1039,19 @@
         var falta = Math.round((lure-total)*10)/10;
         status.className = 'note';
         status.style.borderLeftColor = '#F87171';
-        status.innerHTML = '<strong style="color:#F87171;">❌ Ainda falta dano para o Hazard ' + alvo + '.</strong> Total ' + (Math.round(total*10)/10) + 'k / ' + lure + 'k (faltam <strong>' + falta + 'k</strong> no lure, ~' + Math.ceil(falta/formato) + 'k por poke). ' + (precOk ? 'Precisão OK.' : 'Precisão atual: ' + prec + '/' + precReq + ' pts.');
+        status.innerHTML = '<strong style="color:#F87171;">❌ Ainda falta dano para o Hazard ' + alvo + '.</strong> Total ' + (Math.round(total*10)/10) + 'k / ' + lure + 'k (faltam <strong>' + falta + 'k</strong> no lure, ~' + Math.ceil(falta/pokesUsados()) + 'k por poke). ' + (precOk ? 'Precisão OK.' : 'Precisão atual: ' + prec + '/' + precReq + ' pts.');
       }
     } else {
       if (maxH >= 0) {
         var next = maxH < 17 ? DATA[maxH+1] : null;
-        var extra = next ? (' Próximo (H' + next.h + '): precisa ' + dmgLure(next.h,runa) + 'k no lure (' + ceilK(dmgLure(next.h,runa)/formato) + 'k/poke) e ' + reqPrec(next.h) + ' pts de precisão.') : ' Você já fecha o Hazard máximo da tabela!';
+        var extra = next ? (' Próximo (H' + next.h + '): precisa ' + dmgLure(next.h,runa) + 'k no lure (' + ceilK(dmgLure(next.h,runa)/pokesUsados()) + 'k/poke) e ' + reqPrec(next.h) + ' pts de precisão.') : ' Você já fecha o Hazard máximo da tabela!';
         status.className = 'note';
         status.style.borderLeftColor = '#4ADE80';
         status.innerHTML = '<strong style="color:#4ADE80;">✅ Seu dano fecha até o Hazard ' + maxH + '</strong> (com ' + prec + ' pts de precisão e runa R' + runa + ').' + extra;
       } else {
         status.className = 'note';
         status.style.borderLeftColor = '#F87171';
-        status.innerHTML = '<strong style="color:#F87171;">❌ Com esse dano/precisão você ainda não fecha o Hazard 0.</strong> H0 pede ' + dmgLure(0,runa) + 'k no lure (' + ceilK(dmgLure(0,runa)/formato) + 'k/poke) e 0 pts.';
+        status.innerHTML = '<strong style="color:#F87171;">❌ Com esse dano/precisão você ainda não fecha o Hazard 0.</strong> H0 pede ' + dmgLure(0,runa) + 'k no lure (' + ceilK(dmgLure(0,runa)/pokesUsados()) + 'k/poke) e 0 pts.';
       }
     }
 
@@ -1072,7 +1074,7 @@
     tbody.innerHTML = '';
     DATA.forEach(function(row){
       var req = dmgLure(row.h, runa);
-      var por = ceilK(req/formato);
+      var por = ceilK(req/pokesUsados());
       var ok = total >= req && prec >= reqPrec(row.h);
       var tr = document.createElement('tr');
       if (row.h === alvo) tr.className = 'hl';
@@ -1111,7 +1113,7 @@
 
   $('hz-copy').addEventListener('click', function(){
     var alvo=getAlvo(); var total=totalDano();
-    var lure=dmgLure(alvo,runa); var por=ceilK(lure/formato);
+    var lure=dmgLure(alvo,runa); var por=ceilK(lure/pokesUsados());
     var txt = 'Hazard Calc (PKAveioGG)\nAlvo: H'+alvo+' | Runa: R'+runa+' | Formato: '+formato+'x'+formato+'\nLure: '+lure+'k | Por poke: '+por+'k | Precisão: '+reqPrec(alvo)+' pts\nSeu total: '+(Math.round(total*10)/10)+'k | Saldo: '+(Math.round((total-lure)*10)/10)+'k\nMaior Hazard que fecha: '+$('hz-out-max').textContent;
     copyText(txt);
   });
