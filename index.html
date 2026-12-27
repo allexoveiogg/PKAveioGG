@@ -200,13 +200,64 @@
     image-rendering: crisp-edges;
   }
 
-  .live-pokemon {
-    display: block;
-    width: 100px;
-    height: 100px;
+  .live-scene {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 6px;
     margin: 18px auto 0;
+    height: 112px;
+  }
+
+  .live-trainer {
+    width: 92px;
+    height: 92px;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
+    animation: trainer-play 1.6s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+
+  .live-pokemon {
+    width: 96px;
+    height: 96px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    animation: poke-play 1.6s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+
+  .live-spark {
+    position: absolute;
+    top: 8px;
+    font-size: 1.3rem;
+    pointer-events: none;
+    animation: spark-float 1.6s ease-in-out infinite;
+  }
+  .live-spark.s1 { left: calc(50% - 18px); animation-delay: 0s; }
+  .live-spark.s2 { left: calc(50% + 24px); animation-delay: 0.6s; font-size: 1rem; }
+
+  @keyframes trainer-play {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    25% { transform: translateY(-10px) rotate(-6deg); }
+    50% { transform: translateY(-2px) rotate(4deg); }
+    75% { transform: translateY(-8px) rotate(-3deg); }
+  }
+  @keyframes poke-play {
+    0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+    25% { transform: translateY(-6px) rotate(5deg) scale(1.05); }
+    50% { transform: translateY(0) rotate(-4deg) scale(1); }
+    75% { transform: translateY(-9px) rotate(3deg) scale(1.06); }
+  }
+  @keyframes spark-float {
+    0%, 100% { opacity: 0; transform: translateY(8px) scale(0.7); }
+    40% { opacity: 1; transform: translateY(-10px) scale(1.1); }
+    80% { opacity: 0; transform: translateY(-22px) scale(0.8); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .live-trainer, .live-pokemon, .live-spark { animation: none; }
+    .live-spark { display: none; }
   }
 
   .partner-card a {
@@ -342,7 +393,12 @@
       <h3><span class="live-dot"></span>Live na Twitch</h3>
       <p>Acompanhe a live do VeioGG ao vivo na Twitch!</p>
       <a href="https://www.twitch.tv/veiogg" target="_blank">Assistir na Twitch</a>
-      <img src="sprites/kleavor-shiny.png" alt="Shiny Kleavor" class="live-pokemon">
+      <div class="live-scene">
+        <img src="sprites/treinador.png" alt="Treinador" class="live-trainer">
+        <img src="sprites/victreebel-shiny.png" alt="Shiny Victreebel" class="live-pokemon">
+        <span class="live-spark s1">✨</span>
+        <span class="live-spark s2">💛</span>
+      </div>
     </div>
 
     <div class="partner-card">
